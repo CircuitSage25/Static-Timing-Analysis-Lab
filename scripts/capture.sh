@@ -7,6 +7,14 @@ cat build/view.log
 window=$(xdotool search --onlyvisible --name 'GTKWave' | head -n1)
 test -n "$window"
 xdotool getwindowgeometry "$window"
-timeout 10s /usr/bin/import -window "$window" -strip -depth 8 build/report/gtkwave.png
+eval "$(xdotool getwindowgeometry --shell "$window")"
+test "$WIDTH" -gt 1000
+test "$HEIGHT" -gt 200
+/usr/bin/python3 - "$X" "$Y" "$WIDTH" "$HEIGHT" <<'PY'
+from PIL import ImageGrab
+import sys
+x,y,w,h=map(int,sys.argv[1:])
+ImageGrab.grab(bbox=(x,y,x+w,y+h), xdisplay="").save('build/report/gtkwave.png')
+PY
 identify build/report/gtkwave.png
 test "$(stat -c %s build/report/gtkwave.png)" -gt 8000

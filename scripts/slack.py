@@ -7,12 +7,15 @@ def parse(name):
     assert not re.search(r"Error:|not constrained|unconstrained endpoint", report, re.I)
     values = re.findall(r"(-?\d+\.\d+)\s+slack \((?:MET|VIOLATED)\)", report)
     assert len(values) == 4, report[-1200:]
-    return list(map(float, values))
+    assert re.findall(r"^(REGISTER|GLOBAL) (max|min)$", report, re.M) == [
+        ("REGISTER","max"), ("GLOBAL","max"), ("REGISTER","min"), ("GLOBAL","min")]
+    reg_setup, global_setup, reg_hold, global_hold = map(float, values)
+    return [reg_setup, reg_hold, global_setup, global_hold]
 
 baseline = parse("nominal")
 stress = parse("stress")
 assert min(baseline) >= 0, baseline
-assert stress[0] < 0 and stress[1] >= 0, stress
+assert stress[0] < 0 and stress[2] < 0 and min(stress[1::2]) >= 0, stress
 assert abs(baseline[0] - stress[0] - 1.85) < .001
 assert abs(baseline[1] - stress[1]) < .001
 print("Clock (ns) | reg setup | reg hold | global setup | global hold (ns)")
