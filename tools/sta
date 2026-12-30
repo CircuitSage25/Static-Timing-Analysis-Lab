@@ -1,0 +1,2 @@
+#!/bin/sh
+exec docker run --rm -e PERIOD -v "$PWD:/work:ro" -w /work timing-sta "$@"
