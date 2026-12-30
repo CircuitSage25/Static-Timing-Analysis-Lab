@@ -1,0 +1,7 @@
+# Count synthesizable designs in the GitHub language summary.
+rtl/**/*.v linguist-language=Verilog linguist-detectable
+tb/** -linguist-detectable
+scripts/** -linguist-detectable
+tools/** -linguist-detectable
+waves/** -linguist-detectable
+Makefile -linguist-detectable

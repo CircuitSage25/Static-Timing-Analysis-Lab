@@ -2,14 +2,18 @@ set -euo pipefail
 gtkwave -r waves/view.rc build/trace.vcd waves/view.gtkw >build/view.log 2>&1 &
 pid=$!
 trap 'kill -KILL "$pid" 2>/dev/null || true' EXIT
-sleep 4
+for attempt in {1..20}; do
+    sleep 1
+    window=$(xdotool search --onlyvisible --name 'trace[.]vcd' | tail -n1 || true)
+    if [[ -n "$window" ]]; then
+        eval "$(xdotool getwindowgeometry --shell "$window")"
+        if (( WIDTH > 1000 && HEIGHT > 200 )); then break; fi
+    fi
+done
 cat build/view.log
-window=$(xdotool search --onlyvisible --name 'GTKWave' | head -n1)
-test -n "$window"
-xdotool getwindowgeometry "$window"
-eval "$(xdotool getwindowgeometry --shell "$window")"
-test "$WIDTH" -gt 1000
-test "$HEIGHT" -gt 200
+test "${WIDTH:-0}" -gt 1000
+test "${HEIGHT:-0}" -gt 200
+sleep 2
 /usr/bin/python3 - "$X" "$Y" "$WIDTH" "$HEIGHT" <<'PY'
 from PIL import ImageGrab
 import sys

@@ -1,0 +1,7 @@
+VCD info: dumpfile build/trace.vcd opened for output.
+PASS 2048 cycles with 884 wraps and 293 holds
+tb/bench.sv:29: $finish called at 20480000 (1ps)
+Clock (ns) | reg setup | reg hold | global setup | global hold (ns)
+      2.00      1.0303      0.1150      0.9054      0.0580
+      0.15     -0.8197      0.1150     -0.9446      0.0580
+PASS nominal setup and hold, expected setup failure at 0.15 ns

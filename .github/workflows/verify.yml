@@ -34,12 +34,5 @@ jobs:
             build/trace.vcd
             build/*.rpt
             build/*.v
-      - name: Export review copies
-        run: |
-          python3 - <<'PY'
-          import base64,pathlib
-          for p in sorted(pathlib.Path('build/report').glob('*')):
-              encoded=base64.b64encode(p.read_bytes()).decode()
-              for start in range(0,len(encoded),900):
-                  print('REPORT',p.name,encoded[start:start+900])
-          PY
+      - name: Check the published simulation record
+        run: diff -u results/summary.txt build/report/summary.txt
