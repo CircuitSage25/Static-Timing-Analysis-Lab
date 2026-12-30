@@ -1,0 +1,19 @@
+[size] 1490 392
+[pos] 20 20
+*-14 46000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[timestart] 0
+[sst_width] 1
+[signals_width] 302
+[sst_expanded] 0
+@28
+tb.clk
+@28
+tb.reset
+@28
+tb.valid
+@22
+tb.sample[15:0]
+@22
+tb.total[15:0]
+@22
+tb.expected[15:0]

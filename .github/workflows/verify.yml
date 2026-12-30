@@ -1,0 +1,38 @@
+name: Verify hardware
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install open source tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y iverilog yosys verilator gtkwave xvfb xauth imagemagick xdotool python3-pil fonts-dejavu-core opensta
+          iverilog -V 2>&1 | head -1
+          yosys -V
+          verilator --version
+      - run: make verify
+      - run: make evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification
+          path: |
+            build/report/
+            build/trace.vcd
+            build/*.rpt
+            build/*.v
+      - name: Export review copies
+        run: |
+          python3 - <<'PY'
+          import base64,pathlib
+          for p in sorted(pathlib.Path('build/report').glob('*')):
+              encoded=base64.b64encode(p.read_bytes()).decode()
+              for start in range(0,len(encoded),900):
+                  print('REPORT',p.name,encoded[start:start+900])
+          PY
